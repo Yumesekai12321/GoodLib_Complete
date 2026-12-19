@@ -1,0 +1,6 @@
+<%- include('../partials/header') %>
+<a class="back-link" href="/readers">← Danh sách độc giả</a>
+<section class="confirmation-card"><span class="badge badge-danger">Xóa mềm</span><h1>Xóa độc giả khỏi danh sách?</h1><p><strong><%= reader.code %> · <%= reader.full_name %></strong></p><p>Hồ sơ sẽ bị ẩn khỏi danh sách nhưng vẫn được giữ để bảo toàn lịch sử.</p>
+<% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+<form method="post" action="/readers/<%= reader.id %>/archive" data-save-form><input type="hidden" name="confirm" value="yes" /><div class="form-actions"><a class="button button-secondary" href="/readers">Hủy</a><button class="button button-danger" type="submit">Xác nhận xóa mềm</button></div></form></section>
+<%- include('../partials/footer') %>

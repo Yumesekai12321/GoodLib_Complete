@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import { projectRoot } from './config/paths.js';
 import { bookRoutes } from './routes/books.js';
+import { readerRoutes } from './routes/readers.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp(db) {
@@ -16,6 +17,7 @@ export function createApp(db) {
       "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
     );
     res.locals.flash = null;
+    res.locals.currentPath = req.path;
     // Local development only; also reject explicit cross-origin form submissions.
     if (
       req.method === 'POST' &&
@@ -33,6 +35,7 @@ export function createApp(db) {
   app.use(express.static(path.join(projectRoot, 'src/public')));
   app.get('/', (req, res) => res.redirect('/books'));
   app.use('/books', bookRoutes(db));
+  app.use('/readers', readerRoutes(db));
   app.use((req, res) =>
     res.status(404).render('errors/error', {
       pageTitle: 'Không tìm thấy',

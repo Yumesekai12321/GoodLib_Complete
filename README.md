@@ -1,6 +1,6 @@
 # GoodLib
 
-Ứng dụng quản lý sách Sprint 1 bằng **Node.js 24 / Express / EJS / SQLite**.
+Ứng dụng quản lý thư viện bằng **Node.js 24 / Express / EJS / SQLite**.
 Giao diện tiếng Việt, chạy cục bộ tại <http://127.0.0.1:3000/books>.
 
 ## Cài và chạy
@@ -31,7 +31,7 @@ cần đánh giá lại cấu hình này và kiểm tra cài mới.
 
 ## Tính năng và quy tắc
 
-- Danh sách sách từ SQLite, phân trang 10 đầu sách; thêm, sửa và xóa mềm có xác nhận.
+- Danh sách sách và độc giả từ SQLite, phân trang 10 bản ghi; thêm, sửa và xóa mềm có xác nhận.
 - Mã, tên, tác giả, thể loại, năm xuất bản, tổng số cuốn và số còn.
 - Mã/tên bắt buộc. Mã được trim, chuyển chữ hoa, dùng 1–32 ký tự `A–Z`, `0–9`, `_`, `-`.
   Mã duy nhất kể cả bản ghi đã xóa mềm. Tác giả/thể loại/năm có thể để trống.
@@ -45,7 +45,7 @@ cần đánh giá lại cấu hình này và kiểm tra cài mới.
 - Xóa mềm đặt `is_active=0`, ẩn sách khỏi danh sách và chặn sửa; vẫn giữ bản ghi sau restart.
   Sprint 1 không có màn hình khôi phục. Kiểm tra bản ghi ẩn bằng script/test SQLite.
 
-Các chức năng độc giả, mượn/trả, tài khoản, gia hạn và thống kê thuộc sprint sau.
+Mượn/trả, tài khoản, gia hạn và thống kê thuộc sprint sau.
 Sprint 1 mặc định chỉ lắng nghe `127.0.0.1`; chưa có đăng nhập/CSRF hoàn chỉnh để triển khai công khai.
 
 ## Cấu hình
