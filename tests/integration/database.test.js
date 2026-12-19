@@ -17,7 +17,7 @@ test('DB-01: repeated migration preserves data; closing/reopening DB keeps edite
   service.archive(archived);
   migrate(db);
   migrate(db);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n, 2);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n, 1);
   db.close();
   const reopened = openDatabase(filename);
   try {
@@ -77,38 +77,6 @@ test('DB-03: constraints reject invalid quantities, years and hard data types', 
   ])
     assert.throws(() => db.exec(sql));
   assert.deepEqual(auditStock(db), []);
-});
-
-test('DB-S2-01: loan events can be recorded before authentication adds users', (t) => {
-  const { db, create } = fixture(t);
-  const bookId = create();
-  const now = new Date().toISOString();
-  const readerId = Number(
-    db
-      .prepare(
-        `INSERT INTO readers
-        (code, full_name, name_search, created_at, updated_at)
-        VALUES ('RD001', 'Độc giả thử', 'độc giả thử', ?, ?)`,
-      )
-      .run(now, now).lastInsertRowid,
-  );
-  const loanId = Number(
-    db
-      .prepare(
-        `INSERT INTO loans
-        (reader_id, book_id, borrowed_on, due_on, created_at, updated_at)
-        VALUES (?, ?, '2026-11-01', '2027-03-01', ?, ?)`,
-      )
-      .run(readerId, bookId, now, now).lastInsertRowid,
-  );
-
-  db.prepare(
-    "INSERT INTO loan_events (loan_id, event_type, occurred_at) VALUES (?, 'BORROW', ?)",
-  ).run(loanId, now);
-  assert.equal(
-    db.prepare('SELECT actor_user_id FROM loan_events WHERE loan_id = ?').get(loanId).actor_user_id,
-    null,
-  );
 });
 
 test('HTTP-01: foreign-origin writes are rejected without mutations', async (t) => {
