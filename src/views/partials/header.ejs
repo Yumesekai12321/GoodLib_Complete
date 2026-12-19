@@ -13,7 +13,10 @@
     <header class="app-header">
       <div class="header-inner">
         <a class="brand" href="/books"><span class="brand-mark" aria-hidden="true">G</span>GoodLib<span class="brand-dot">.</span></a>
-        <nav aria-label="Điều hướng chính"><a href="/books" aria-current="page">Danh mục sách</a></nav>
+        <nav aria-label="Điều hướng chính">
+          <a href="/books" <% if (currentPath.startsWith('/books')) { %>aria-current="page"<% } %>>Danh mục sách</a>
+          <a href="/readers" <% if (currentPath.startsWith('/readers')) { %>aria-current="page"<% } %>>Độc giả</a>
+        </nav>
         <span class="sprint-label">Nhóm 11 · Sprint 1</span>
       </div>
     </header>
