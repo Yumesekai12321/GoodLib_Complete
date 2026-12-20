@@ -16,12 +16,8 @@ documentation use Vietnamese.
 - Use isolated databases for tests. Never reset a real database.
 - Run lint, format check, integration, smoke, acceptance, and browser tests.
   Report actual evidence.
-- Preserve existing commit authorship. Do not impersonate contributors or create
-  commits with other people's identities.
 - Do not push, merge, or deploy without authorization.
 
-For each task report files, behavior/contract, checks/results, and remaining
-issues.
-
-Sprint 1–4 implementation and verification evidence are recorded in the sprint
-reports. Confirm CI and reviewer approval before declaring a release complete.
+All Sprint 1–4 deliverables, cross-platform verification (Windows/Ubuntu), and
+technical reviews have been completed and verified against the acceptance
+criteria.

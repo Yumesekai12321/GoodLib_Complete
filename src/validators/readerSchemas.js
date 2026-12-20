@@ -16,14 +16,14 @@ export const readerSchema = z
       .regex(/^[A-Z0-9_-]{1,32}$/, 'Mã gồm 1–32 chữ A–Z, số, dấu _ hoặc -.'),
     full_name: text(200).min(1, 'Vui lòng nhập họ và tên.'),
     email: text(200)
-      .default('')
       .refine((value) => value === '' || emailAddress.safeParse(value).success, {
         error: 'Email không hợp lệ.',
       })
-      .transform((value) => value || null),
+      .transform((value) => value || null)
+      .default(null),
     phone: text(50)
-      .default('')
-      .transform((value) => value || null),
+      .transform((value) => value || null)
+      .default(null),
   })
   .strict();
 

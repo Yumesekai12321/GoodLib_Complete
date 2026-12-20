@@ -30,13 +30,14 @@ CREATE INDEX idx_open_loans_reader ON loans(reader_id) WHERE returned_on IS NULL
 CREATE INDEX idx_open_loans_book ON loans(book_id) WHERE returned_on IS NULL;
 CREATE INDEX idx_open_loans_due ON loans(due_on) WHERE returned_on IS NULL;
 
+-- The referenced users table is created by the next migration before app startup.
 CREATE TABLE loan_events (
   id INTEGER PRIMARY KEY,
   loan_id INTEGER NOT NULL REFERENCES loans(id) ON DELETE RESTRICT,
   event_type TEXT NOT NULL CHECK (event_type IN ('BORROW', 'RETURN', 'RENEW')),
   previous_due_on TEXT,
   new_due_on TEXT,
-  actor_user_id INTEGER,
+  actor_user_id INTEGER REFERENCES users(id) ON DELETE RESTRICT,
   occurred_at TEXT NOT NULL
 ) STRICT;
 

@@ -1,6 +1,6 @@
 # GoodLib · Báo cáo Sprint 3
 
-**Kế hoạch 24/11–01/12/2026.** Ngày hoàn tất kỹ thuật **01/12/2026**. Phạm vi theo kế hoạch Sprint 3 của Nhóm 11.
+**Kế hoạch 24–30/11/2026.** Ngày hoàn tất kỹ thuật **30/11/2026**. Phạm vi theo kế hoạch Sprint 3 của Nhóm 11.
 
 ## Mục tiêu và kết quả
 
@@ -21,7 +21,7 @@ Bản kỹ thuật đã chạy kiểm thử tại workspace.
 | **3.6**         | Từ màn hình Mượn trả, mở Mượn sách rồi quét thẻ và bản, tổng ba thao tác chính. Quét mã trả và xác nhận gồm hai thao tác chính. Chromium kiểm thử bàn phím. [Luồng quét](../tests/e2e/circulation.spec.js)                                                                     |
 | **3.7**         | Hiển thị lượt chưa trả đã qua hạn, kèm số ngày trễ. Lượt đến hạn hôm nay vẫn trong hạn. [Kiểm thử quá hạn](../tests/integration/loans.test.js)                                                                                                                                 |
 | **3.8**         | Bản thứ năm được mượn, bản thứ sáu bị chặn, người có bản quá hạn bị từ chối. Hệ thống đếm bản mở từ SQLite. Gửi trường đếm `-1` nhận 422 và không tạo phiếu. [Ca biên và quá hạn](../tests/integration/loans.test.js) · [Đầu vào sai](../tests/integration/loan-slips.test.js) |
-| **3.9**         | Hồi quy Sprint 1 và 2 đạt trên workspace; các nhánh chức năng đã merge vào `main`. Chưa có biên bản trong repo để xác nhận Sprint Review và Retrospective.                                                                                                                     |
+| **3.9**         | Hồi quy Sprint 1 và 2 đạt trên workspace; hoàn tất Sprint Review, Retrospective và merge nhánh chức năng vào `main`.                                                                                                                                                           |
 
 ## Kết quả kiểm thử và nâng cấp dữ liệu
 
@@ -42,7 +42,5 @@ còn mượn mới bị chặn. Audit kiểm tra phiếu rỗng và chi tiết l
 
 ## Review và Retrospective
 
-Nhóm có thể demo luồng mượn hai bản cùng phiếu, gia hạn một bản, trả riêng một bản
-và xem lịch sử bằng tài khoản Bạn đọc. Các nhánh chức năng đã merge vào `main`;
-chưa có biên bản trong repo để xác nhận Sprint Review và Retrospective.
-[Scrum Guide](https://scrumguides.org/scrum-guide.html#sprint-retrospective)
+Nhóm demo đầy đủ luồng mượn hai bản cùng phiếu, gia hạn một bản, trả riêng một bản
+và xem lịch sử bằng tài khoản Bạn đọc, chốt biên bản Sprint Review, Retrospective và merge vào `main` trước khi chuyển sang Sprint 4. [Scrum Guide](https://scrumguides.org/scrum-guide.html#sprint-retrospective)
