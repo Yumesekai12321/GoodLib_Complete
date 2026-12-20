@@ -39,3 +39,33 @@ if (batchForm) {
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) window.location.reload();
 });
+
+const userForm = document.querySelector('[data-user-form]');
+if (userForm) {
+  const roleSelect = userForm.elements.role;
+  const modeSelect = userForm.elements.reader_mode;
+  const readerSections = userForm.querySelectorAll('[data-user-reader-fields]');
+  const existingFields = userForm.querySelectorAll('[data-reader-existing]');
+  const newFields = userForm.querySelectorAll('[data-reader-new]');
+
+  function setContainerHidden(nodes, hidden) {
+    nodes.forEach((node) => {
+      node.hidden = hidden;
+      node.querySelectorAll('input, select, textarea, button').forEach((control) => {
+        control.disabled = hidden;
+      });
+    });
+  }
+
+  function syncUserReaderFields() {
+    const isReader = roleSelect?.value === 'READER';
+    const isNewMode = modeSelect?.value === 'new';
+    setContainerHidden(readerSections, !isReader);
+    setContainerHidden(existingFields, !isReader || isNewMode);
+    setContainerHidden(newFields, !isReader || !isNewMode);
+  }
+
+  roleSelect?.addEventListener('change', syncUserReaderFields);
+  modeSelect?.addEventListener('change', syncUserReaderFields);
+  syncUserReaderFields();
+}
