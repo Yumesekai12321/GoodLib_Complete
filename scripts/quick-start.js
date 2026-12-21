@@ -77,8 +77,11 @@ export function ensureEnvFile(rootDir = projectRoot) {
     const secret = randomBytes(32).toString('hex');
     generatedSecret = true;
     parsed.SESSION_SECRET = secret;
-    if (/^\s*SESSION_SECRET\s*=/m.test(content)) {
-      content = content.replace(/^\s*SESSION_SECRET\s*=.*$/m, `SESSION_SECRET=${secret}`);
+    if (/^[ \t]*SESSION_SECRET[ \t]*=/m.test(content)) {
+      content = content.replace(
+        /^[ \t]*SESSION_SECRET[ \t]*=[^\r\n]*/m,
+        `SESSION_SECRET=${secret}`,
+      );
     } else {
       const separator = content.endsWith('\n') || content.length === 0 ? '' : '\n';
       content = `${content}${separator}SESSION_SECRET=${secret}\n`;
