@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<section class="page-heading">
+  <h1><%= pageTitle %></h1>
+  <a class="button button-primary" href="/books/new"><span aria-hidden="true">＋</span> Thêm sách</a>
+</section>
+<%- include('../partials/flash') %>
+<section class="catalog" aria-label="Danh sách sách">
+  <%- include('../partials/search', { q }) %>
+  <% if (!books.length) { %>
+    <div class="empty-state"><span class="empty-icon" aria-hidden="true">▤</span><h2><%= q ? 'Không tìm thấy sách phù hợp' : 'Danh mục đang trống' %></h2><p><%= q ? 'Thử mã, tên, tác giả hoặc ISBN khác. Từ khóa cần giữ đúng dấu tiếng Việt.' : 'Thêm cuốn sách đầu tiên để bắt đầu quản lý.' %></p><a href="<%= q ? '/books' : '/books/new' %>"><%= q ? 'Xem tất cả sách' : 'Thêm sách mới' %></a></div>
+  <% } else { %>
+    <div class="table-wrap catalog-results" tabindex="0" role="region" aria-label="Bảng sách, có thể cuộn ngang">
+      <table role="table">
+        <caption class="sr-only">Danh mục sách đang hoạt động</caption>
+        <thead role="rowgroup"><tr role="row">
+          <th scope="col" role="columnheader">Đầu sách</th>
+          <th scope="col" role="columnheader">Tổng số bản</th>
+          <th scope="col" role="columnheader">Còn trong kho</th>
+          <th scope="col" role="columnheader">Có thể mượn</th>
+          <th scope="col" role="columnheader">Thao tác</th>
+        </tr></thead>
+        <tbody role="rowgroup">
+          <% for (const book of books) { %>
+            <tr role="row">
+              <td class="book-info" role="cell">
+                <strong><%= book.title %></strong>
+                <span><%= book.author || 'Chưa cập nhật tác giả' %></span>
+                <span><span class="book-code"><%= book.code %></span><% if (book.category) { %> · <%= book.category %><% } %><% if (book.published_year) { %> · <%= book.published_year %><% } %></span>
+                <% if (book.isbn) { %><span>ISBN <%= book.isbn %></span><% } %>
+              </td>
+              <td class="stock-cell" role="cell"><span class="stock-label" aria-hidden="true">Tổng số bản</span><span class="quantity"><%= book.total_quantity %></span></td>
+              <td class="stock-cell" role="cell"><span class="stock-label" aria-hidden="true">Còn trong kho</span><span class="quantity"><%= book.available_quantity %></span></td>
+              <td class="stock-cell" role="cell">
+                <span class="stock-label" aria-hidden="true">Có thể mượn</span>
+                <span class="quantity available"><%= book.borrowable_quantity %></span>
+                <% if (book.available_quantity > book.borrowable_quantity) { %><span class="catalog-stock-note"><%= book.available_quantity - book.borrowable_quantity %> đang được giữ</span><% } %>
+              </td>
+              <td class="actions" role="cell">
+                <a href="/books/<%= book.id %>/copies" aria-label="Quản lý bản sách của <%= book.code %>">Quản lý bản sách</a>
+                <a href="/books/<%= book.id %>/edit" aria-label="Sửa <%= book.code %>">Sửa</a>
+                <a class="danger-link" href="/books/<%= book.id %>/archive" aria-label="Lưu trữ <%= book.code %>">Lưu trữ</a>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    <div class="catalog-bottom"><span><%= pagination.total %> đầu sách</span>
+      <nav class="pagination" aria-label="Phân trang">
+        <% if (pagination.page > 1) { %><a href="/books?q=<%= encodeURIComponent(q) %>&amp;page=<%= pagination.page - 1 %>">Trước</a><% } %>
+        <span>Trang <%= pagination.page %> / <%= pagination.pages %></span>
+        <% if (pagination.page < pagination.pages) { %><a href="/books?q=<%= encodeURIComponent(q) %>&amp;page=<%= pagination.page + 1 %>">Sau</a><% } %>
+      </nav>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

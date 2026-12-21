@@ -1,0 +1,10 @@
+* text=auto
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.ejs text eol=lf
+*.yml text eol=lf
+/.specify/.gitignore text eol=lf
+/.specify/scripts/** text eol=lf
