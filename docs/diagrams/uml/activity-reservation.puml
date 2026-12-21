@@ -1,0 +1,78 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam activityBackgroundColor #EFF6FF
+|Bạn đọc|
+start
+:Gửi yêu cầu đặt giữ đầu sách;
+|GoodLib|
+:Kiểm tra phiên/quyền/CSRF và đầu vào;
+if (Hợp lệ?) then (có)
+ :BEGIN IMMEDIATE; xử lý giữ hết hạn;
+ :Kiểm tra thẻ, quá hạn, hạn mức,\nđầu sách và số còn ngoài giữ;
+ if (Đủ điều kiện và chưa có giữ trùng?) then (có)
+  :Ghi PENDING, expires_at;
+  :COMMIT, phát sự kiện;
+ else (không)
+  :Rollback, báo lỗi;
+  stop
+ endif
+else (không)
+ :Từ chối yêu cầu;
+ stop
+endif
+|Bạn đọc|
+:Xem trạng thái và hạn giữ;
+|GoodLib|
+:Chờ yêu cầu tiếp theo hoặc đến hạn;
+if (Hết hạn?) then (có)
+ :Tính giữ hết hiệu lực; cập nhật EXPIRED\nkhi xử lý dữ liệu;
+ :Giải phóng slot giữ;
+ stop
+else (không)
+endif
+if (Bạn đọc yêu cầu hủy?) then (có)
+ |Bạn đọc|
+ :Xác nhận hủy;
+ |GoodLib|
+ :Kiểm tra chủ sở hữu và còn PENDING;
+ if (Hợp lệ?) then (có)
+  :Giao dịch CANCELLED; giải phóng slot;
+ else (không)
+  :Từ chối;
+ endif
+ stop
+else (không)
+ |Thủ thư / Quản trị viên|
+ :Mở yêu cầu đang chờ;
+ if (Chọn xác nhận?) then (có)
+  :Gửi mã bản tùy chọn;
+  |GoodLib|
+  :BEGIN IMMEDIATE; kiểm tra còn hạn,\nthẻ, quá hạn, bản và tồn giữ;
+  if (Điều kiện xác nhận thỏa mãn?) then (có)
+   :Chuyển đúng một slot giữ thành lượt mượn;\n ghi phiếu, loan, BORROW, trừ tồn, CONFIRMED;
+   if (Ghi thành công?) then (có)
+    :COMMIT; phát sự kiện;
+   else (không)
+    :Rollback toàn bộ;
+   endif
+  else (không)
+   :Rollback; báo lỗi, có thể chỉnh mã;
+  endif
+  stop
+ else (từ chối)
+  |GoodLib|
+  :Kiểm tra còn PENDING và chưa hết hạn;
+  if (Hợp lệ?) then (có)
+   :Giao dịch REJECTED; giải phóng slot;
+  else (không)
+   :Từ chối thao tác;
+  endif
+  stop
+ endif
+endif
+@enduml

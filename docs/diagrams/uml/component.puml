@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam componentStyle uml2
+skinparam componentBackgroundColor #EFF6FF
+actor "Người dùng" as User
+component "Trình duyệt" as Browser
+package "GoodLib · Express Application" {
+ component "Security middleware\nSession / CSP / CSRF / RBAC" as Security
+ component "Express Routes" as Routes
+ component "Controllers và Zod" as Ctrl
+ component "Services + chính sách\nGiao dịch và nghiệp vụ" as Service
+ component "Domain Event Bus / Observer" as Events
+ component "Repositories\nPrepared SQL" as Repo
+ component "SqliteSessionStore" as Session
+ component "EJS Views + static assets" as Views
+}
+package "Vận hành" {
+ component "CLI migrate / seed / audit / quick-start" as CLI
+ component "Test runners" as Tests
+}
+component "better-sqlite3 / connection.js" as Connection
+database "SQLite file" as DB
+interface "HTTP" as Http
+interface "Service operations" as ServiceAPI
+User -- Browser
+Browser ..> Http : HTTP
+Security - Http
+Security ..> Routes : request đã kiểm tra
+Security ..> Session : phiên
+Routes ..> Ctrl
+Ctrl ..> ServiceAPI
+Service - ServiceAPI
+Ctrl ..> Views : render
+Views ..> Browser : HTML/CSS/JS
+Service ..> Repo
+Service ..> Events : hậu commit
+Session ..> Repo : sessionRepository
+Repo ..> Connection
+Connection ..> DB
+CLI ..> Connection
+CLI ..> Service
+Tests ..> Http
+Tests ..> Service
+@enduml

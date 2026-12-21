@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam nodeBackgroundColor #EFF6FF
+skinparam nodeBorderColor #355B92
+skinparam artifactBackgroundColor white
+node "Máy cá nhân\nWindows / Linux / macOS" as Host <<device>> {
+ node "Trình duyệt" as Browser <<executionEnvironment>> {
+  artifact "HTML / CSS / JS" as UI
+ }
+ node "Node.js 24" as Runtime <<executionEnvironment>> {
+  artifact "src/server.js + Express/EJS" as App
+  artifact "better-sqlite3 native" as Native
+  artifact "scripts/quick-start.js" as Quick
+ }
+ artifact ".env" as Env
+ artifact "data/goodlib.db" as DB
+ artifact "goodlib.db-wal / -shm\n(khi SQLite sử dụng WAL)" as Wal
+ artifact "db/migrations/001..009" as Migrations
+ Browser -- Runtime : HTTP 127.0.0.1:3000 mặc định
+ App ..> Env : cấu hình
+ App ..> Native
+ Native ..> DB : truy cập file cục bộ
+ DB .. Wal
+ Quick ..> Env : tạo nếu thiếu
+ Quick ..> Migrations : migrate + seed
+ Quick ..> App : khởi động
+}
+note bottom of Host
+  SQLite chạy nhúng trong tiến trình Node.js;
+  đường dẫn DB và cổng cấu hình được.
+end note
+@enduml

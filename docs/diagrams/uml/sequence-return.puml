@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+actor "Thủ thư / Quản trị" as Staff
+participant "Express / security" as HTTP
+participant "loanController" as Ctrl
+participant "loanService" as Svc
+participant "loanRepository / policyService" as Repo
+database "SQLite" as DB
+participant "DomainEventBus" as Bus
+Staff -> HTTP : GET /loans/:id/return
+HTTP -> Ctrl : confirmReturn
+Ctrl -> Svc : previewReturn(id)
+Svc -> Repo : đọc lượt và policy
+Repo -> DB : SELECT
+Svc --> Ctrl : overdueDays, fineAmount, finePreview
+Ctrl --> Staff : 200 form xác nhận
+Staff -> HTTP : POST /loans/:id/return (confirm,finePreview)
+HTTP -> Ctrl : returnLoan sau RBAC/CSRF
+Ctrl -> Svc : returnLoan(input)
+Svc -> DB : BEGIN IMMEDIATE
+Svc -> Repo : đọc lượt và policy mới nhất
+Repo -> DB : SELECT
+alt đã trả / ngày sai / preview đổi
+ Svc -> DB : ROLLBACK
+ Svc --> Ctrl : DomainError
+ Ctrl --> Staff : 409 / xác nhận lại
+else hợp lệ
+ Svc -> Repo : markReturned, restore, event(RETURN)
+ Repo -> DB : UPDATE loans/books; INSERT event
+ alt lỗi ghi
+  Svc -> DB : ROLLBACK
+  Svc --> Ctrl : lỗi
+  Ctrl --> Staff : phản hồi lỗi
+ else thành công
+  Svc -> DB : COMMIT
+  Svc -> Bus : loan.returned
+  Svc --> Ctrl : kết quả
+  Ctrl --> Staff : 303 /loans?notice=returned&loan=id
+ end
+end
+@enduml
