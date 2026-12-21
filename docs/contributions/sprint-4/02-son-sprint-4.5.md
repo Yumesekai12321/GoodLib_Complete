@@ -1,0 +1,34 @@
+# GoodLib · Báo cáo cá nhân · Nguyễn Văn Sơn · Sprint 4.5 (Mở rộng & Cứng hóa sau Sprint 4)
+
+Bản ghi tổng hợp các hạng mục mở rộng, tài liệu kiến trúc và cứng hóa bảo mật
+do **Nguyễn Văn Sơn** thực hiện sau khi hoàn tất Sprint 4 trên repository
+`Yumesekai12321/GoodLib_Complete` (PR #33 và PR #34).
+
+[Báo cáo cá nhân Sprint 4](./02-son.md) · [Báo cáo tổng hợp Sprint 4](../../sprint-4-report.md)
+
+## Phạm vi phụ trách sau Sprint 4
+
+1. **Quản trị tài khoản người dùng (`/users`, phân quyền `ADMIN`)** và **bộ khởi chạy nhanh 1 lệnh (`start:quick`, `.cmd`, `.sh`)**.
+2. **Hệ thống tài liệu sơ đồ UML & Database ERD** (`docs/diagrams/`, 8 tệp Mermaid bám sát mã nguồn thực tế).
+3. **Domain Event Bus & Circulation Observer** (`src/events/`) phát sự kiện hậu-giao-dịch sau khi SQLite commit thành công.
+4. **Cứng hóa bảo mật, đồng thời & độ rõ ràng giao diện (`Hardening`)** và **đồng bộ chốt ràng buộc khóa ngoại + báo cáo Sprint 3–4**.
+
+## Bảng kết quả thực hiện
+
+| Hạng mục    | Ngày minh chứng | PR / Commit        | Việc được ghi nhận và kết quả                                                                                                                                                                                                                                                                                              | Minh chứng                                                                                                                                                                                                                                                                  | Trạng thái                                              |
+| ----------- | --------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **S4.5-01** | 20/12/2026      | PR #33 (`eb89769`) | Bổ sung màn hình quản trị tài khoản người dùng (`/users`): tạo tài khoản `ADMIN`/`LIBRARIAN`/`READER` (gắn thẻ hiện có hoặc tạo thẻ mới), khóa/mở khóa, chặn tự khóa hoặc khóa quản trị viên cuối cùng, mã hóa mật khẩu `bcrypt` và bảo vệ CSRF.                                                                           | [User Controller](../../../src/controllers/userController.js) · [User Service](../../../src/services/userService.js) · [User Views](../../../src/views/users/index.ejs) · [Integration](../../../tests/integration/users.test.js) · [E2E](../../../tests/e2e/users.spec.js) | Đã hoàn thành, đạt kiểm thử tích hợp và Playwright E2E. |
+| **S4.5-02** | 20/12/2026      | PR #33 (`eb89769`) | Xây dựng bộ khởi chạy nhanh 1 lệnh (`npm run start:quick`, `start-goodlib.cmd`, `start-goodlib.sh`): tự tạo `.env` nếu thiếu, chạy migration, seed dữ liệu sách mẫu và 3 tài khoản demo 3 vai trò theo cách lặp lại an toàn (idempotent).                                                                                  | [Quick Start](../../../scripts/quick-start.js) · [Windows Launcher](../../../start-goodlib.cmd) · [Shell Launcher](../../../start-goodlib.sh) · [README](../../../README.md)                                                                                                | Đã hoàn thành, đạt kiểm thử idempotency.                |
+| **S4.5-03** | 20/12/2026      | PR #33 (`eb89769`) | Biên soạn trọn bộ **6 loại sơ đồ UML** (Use Case, Activity, Class, Sequence, Component, Deployment) và **Database ERD** (12 bảng / 9 migrations) bằng Mermaid trong thư mục `docs/diagrams/`.                                                                                                                              | [Danh mục sơ đồ](../../diagrams/README.md) · [Use Case](../../diagrams/use-case-diagram.md) · [Class](../../diagrams/class-diagram.md) · [Sequence](../../diagrams/sequence-diagram.md) · [ERD](../../diagrams/database-erd.md)                                             | Đã hoàn thành, khớp mã nguồn và schema thực tế.         |
+| **S4.5-04** | 20/12/2026      | PR #33 (`eb89769`) | Triển khai mẫu **Observer** qua `DomainEventBus` và `CirculationActivityObserver`, phát sự kiện hậu-giao-dịch (`loan.*`, `reservation.*`) sau khi giao dịch SQLite commit thành công, tách biệt khỏi luồng ghi lõi.                                                                                                        | [Domain Event Bus](../../../src/events/domainEventBus.js) · [Circulation Observers](../../../src/events/circulationObservers.js) · [Integration](../../../tests/integration/observer.test.js)                                                                               | Đã hoàn thành, đạt kiểm thử tích hợp.                   |
+| **S4.5-05** | 20/12/2026      | PR #33 (`eb89769`) | Cứng hóa bảo mật và đồng thời: kiểm tra phiên bản chính sách khi cập nhật `/settings`, thu hồi phiên cũ khi khóa tài khoản, giới hạn đăng nhập sai, kiểm tra ISBN nghiêm ngặt hơn và cải thiện độ rõ ràng của các màn hình/thông báo UI.                                                                                   | [Policy Service](../../../src/services/policyService.js) · [Auth Middleware](../../../src/middleware/auth.js) · [Book Schemas](../../../src/validators/bookSchemas.js) · [Hardening Tests](../../../tests/integration/hardening.test.js)                                    | Đã hoàn thành, đạt toàn bộ regression hardening.        |
+| **S4.5-06** | 21/12/2026      | PR #34 (`f15595e`) | Đồng bộ bản chuẩn kỹ thuật & báo cáo sau tích hợp 33 PR: khôi phục khóa ngoại `REFERENCES users(id) ON DELETE RESTRICT` trên `loan_events.actor_user_id` (khớp `database-erd.md`), đồng bộ `readerSchemas.js`, `AGENTS.md`, `sprint-3-report.md` và `sprint-4-report.md` (giữ nguyên `06-Tien_2.md` theo thống nhất nhóm). | [Migration 002](../../../db/migrations/002_readers_loans.sql) · [Reader Schemas](../../../src/validators/readerSchemas.js) · [Sprint 3 Report](../../sprint-3-report.md) · [Sprint 4 Report](../../sprint-4-report.md) · [AGENTS.md](../../../AGENTS.md)                    | Đã hoàn thành và merge vào `main` (`00d2440`).          |
+
+## Kết quả kiểm chứng sau Sprint 4.5
+
+- `npm run lint` (`eslint .`) — **PASS**
+- `npm run format:check` (`prettier --check .`) — **PASS**
+- `npm test` (20 file kiểm thử tích hợp) — **118 / 118 PASS**
+- `npm run test:smoke` — **PASS**
+- `npm run test:acceptance` — **12 / 12 AC PASS**
+- `npm run test:e2e` (6 file Playwright Chromium) — **16 / 16 PASS**
