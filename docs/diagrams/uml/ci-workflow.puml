@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam activityBackgroundColor #EFF6FF
+start
+:Push main hoặc Pull Request;
+fork
+ :Runner Ubuntu, Node 24;
+ :npm ci; lint; format;
+ :Integration; smoke; acceptance;
+ :Chromium E2E;
+fork again
+ :Runner Windows, Node 24;
+ :npm ci; lint; format;
+ :Integration; smoke; acceptance;
+ :Chromium E2E;
+end fork
+:Upload acceptance và ảnh artifacts;
+:Kiểm tra kết luận hai runner;
+stop
+@enduml

@@ -21,7 +21,7 @@
 - [x] T014 · 3.2/3.3 US-01/06 Tạo một phiếu gồm nhiều bản, hoàn tác toàn phiếu
       khi một bản bị từ chối, trả riêng từng chi tiết. Đã xác minh bằng kiểm thử tích hợp và Chromium.
 
-Sprint Planning, Review/Retro của nhóm và tích hợp nhánh `develop` còn mở.
+Ghi chú lịch sử: tại thời điểm lập backlog, Sprint Planning, Review/Retro và tích hợp còn mở. Xem [Sprint Backlogs tổng hợp](../../docs/sprint-backlogs.md) và báo cáo nghiệm thu từng Sprint.
 
 Kết quả thực tế lưu trong [báo cáo Sprint 2](../../docs/sprint-2-report.md) và
 [báo cáo Sprint 3](../../docs/sprint-3-report.md).

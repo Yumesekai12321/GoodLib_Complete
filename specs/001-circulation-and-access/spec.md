@@ -1,5 +1,7 @@
 # Đặc tả danh mục và mượn trả Sprint 2–3
 
+> Hồ sơ lịch sử Sprint 2–3. Tiêu chí cập nhật của increment cuối và mã User Story bổ sung nằm tại [User Stories](../../docs/user-stories.md), bao gồm quy định động Sprint 4.
+
 **Nguồn nghiệp vụ** là bảng kế hoạch dự án Nhóm 11 (`IT3180 · Lớp 172880`),
 tổng hợp các yêu cầu nghiệp vụ Sprint 2–3 đã thống nhất trong nhóm.
 

@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam activityBackgroundColor #EFF6FF
+|Thủ thư / Quản trị viên|
+start
+:Mở lượt mượn để gia hạn;
+|GoodLib|
+:Đọc lượt và quy định hiện hành;
+if (Chưa trả, chưa quá hạn, dưới giới hạn?) then (có)
+ :Hiển thị hạn cũ, hạn dự kiến;
+else (không)
+ :Từ chối nghiệp vụ;
+ stop
+endif
+|Thủ thư / Quản trị viên|
+:Gửi xác nhận;
+|GoodLib|
+:Kiểm tra quyền, CSRF và biểu mẫu;
+if (Hợp lệ?) then (có)
+ :BEGIN IMMEDIATE; tính lại điều kiện và dự kiến;
+ if (Còn đủ điều kiện và dự kiến khớp?) then (có)
+  :Cập nhật hạn + số lần gia hạn;\nghi RENEW với hạn trước/sau;
+  if (Ghi thành công?) then (có)
+   :COMMIT; phát sự kiện;
+   :303 về danh sách;
+  else (không)
+   :Rollback; báo lỗi;
+  endif
+ else (không)
+  :Rollback; hiển thị lý do hoặc dự kiến mới;
+ endif
+else (không)
+ :Từ chối;
+endif
+stop
+@enduml

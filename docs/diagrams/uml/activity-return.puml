@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam activityBackgroundColor #EFF6FF
+|Thủ thư / Quản trị viên|
+start
+:Tìm bản đang mượn hoặc mở lượt;
+|GoodLib|
+if (Tìm thấy lượt?) then (có)
+ :Tính dự kiến số ngày trễ và tiền phạt;
+else (không)
+ :Thông báo 404;
+ stop
+endif
+|Thủ thư / Quản trị viên|
+:Xem dự kiến, xác nhận trả;
+|GoodLib|
+if (Quyền, CSRF và form hợp lệ?) then (có)
+ :BEGIN IMMEDIATE; đọc lại lượt;
+else (không)
+ :Từ chối;
+ stop
+endif
+if (Đã trả hoặc ngày trả trước ngày mượn?) then (có)
+ :Rollback; báo 409;
+ stop
+else (không)
+endif
+:Tính lại theo ngày và policy hiện hành;
+if (Dự kiến thay đổi?) then (có)
+ :Rollback; hiển thị dự kiến mới;
+ |Thủ thư / Quản trị viên|
+ :Cần xác nhận lại trên màn hình;
+ stop
+else (không)
+ |GoodLib|
+ :Ghi returned_on, overdue_days,\nfine_amount, fine_rate_applied;\nhoàn kho và ghi RETURN;
+ if (Ghi thành công?) then (có)
+  :COMMIT; phát sự kiện; 303 về danh sách;
+ else (không)
+  :Rollback toàn bộ, báo lỗi;
+ endif
+ stop
+endif
+@enduml

@@ -1,0 +1,116 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+hide circle
+skinparam classBackgroundColor #F3F7FC
+skinparam classBorderColor #355B92
+class "Đầu sách (Book)" as Book {
+ +id: Integer
+ +code: String
+ +title: String
+ +totalQuantity: Integer
+ +availableQuantity: Integer
+ +active: Boolean
+ +borrowableQuantity(): Integer
+}
+class "Bản sách (BookCopy)" as Copy {
+ +id: Integer
+ +code: String
+ +active: Boolean
+}
+class "Độc giả (Reader)" as Reader {
+ +id: Integer
+ +code: String
+ +fullName: String
+ +active: Boolean
+}
+class "Tài khoản (User)" as User {
+ +id: Integer
+ +username: String
+ +role: Role
+ +active: Boolean
+}
+enum Role {
+ ADMIN
+ LIBRARIAN
+ READER
+}
+class "Phiếu mượn (LoanSlip)" as Slip {
+ +id: Integer
+ +borrowedOn: Date
+ +operationId: String?
+}
+class "Lượt mượn (Loan)" as Loan {
+ +id: Integer
+ +borrowedOn: Date
+ +dueOn: Date
+ +returnedOn: Date?
+ +renewCount: Integer
+ +overdueDays: Integer
+ +fineAmount: Integer
+ +isOverdue(today): Boolean
+ +isOpen(): Boolean
+}
+class "Sự kiện (LoanEvent)" as Event {
+ +type: EventType
+ +occurredAt: DateTime
+ +previousDueOn: Date?
+ +newDueOn: Date?
+}
+enum EventType {
+ BORROW
+ RETURN
+ RENEW
+}
+class "Đặt giữ (Reservation)" as Hold {
+ +status: ReservationStatus
+ +requestedAt: DateTime
+ +expiresAt: DateTime
+ +isEffective(now): Boolean
+}
+enum ReservationStatus {
+ PENDING
+ CONFIRMED
+ CANCELLED
+ REJECTED
+ EXPIRED
+}
+class "Quy định (CirculationPolicy)" as Policy {
+ +maxOpenLoans: Integer
+ +loanDays: Integer
+ +maxRenewals: Integer
+ +renewalDays: Integer
+ +finePerDay: Integer
+ +maxFinePerLoan: Integer
+ +reservationHoldHours: Integer
+}
+Book "1" -- "0..*" Copy : các bản
+Reader "1" -- "0..*" Slip
+Reader "0..1" -- "0..1" User : liên kết
+User --> Role
+Slip "1" -- "1..*" Loan : chi tiết
+Copy "1" -- "0..*" Loan : lịch sử
+Loan "1" -- "1..*" Event : nhật ký
+User "0..1" -- "0..*" Slip : lập
+User "0..1" -- "0..*" Event : ghi
+Event --> EventType
+Book "1" -- "0..*" Hold
+Reader "1" -- "0..*" Hold
+Hold "0..1" -- "0..1" Loan : xác nhận
+Hold --> ReservationStatus
+Loan ..> Policy : áp dụng
+Hold ..> Policy : áp dụng
+note right of Loan
+ Bản vật lý tối đa 1 lượt mở.
+ Mỗi lượt mới có BORROW.
+ Trả/renew ghi lịch sử.
+end note
+note bottom of Hold
+ Quan hệ 0..1 với Loan là quy tắc nghiệp vụ.
+ Ràng buộc vật lý xem ERD.
+end note
+@enduml

@@ -1,28 +1,15 @@
-# GoodLib · Deployment & CI/CD Diagram
+# GoodLib · Deployment Diagram
 
-GoodLib đóng gói để chạy trực tiếp trên máy cá nhân với SQLite nhúng (không phụ thuộc dịch vụ CSDL ngoài) và được kiểm định tự động trên hai hệ điều hành qua GitHub Actions.
+Triển khai cục bộ trên một thiết bị. Trình duyệt và Node.js là môi trường thực thi; Express/EJS, better-sqlite3, quick-start, migrations và file dữ liệu là artifact. HTTP mặc định loopback 127.0.0.1:3000. SQLite chạy nhúng, sử dụng file và WAL cục bộ; không cần máy chủ CSDL riêng.
 
-```mermaid
-flowchart LR
-  subgraph Local["Môi trường chạy cục bộ (Windows / macOS / Linux)"]
-    Entry["Khởi chạy 1 lệnh\nstart-goodlib.cmd | start-goodlib.sh | npm run start:quick"]
-    Node["Node.js 24 LTS Runtime\nExpress Server (127.0.0.1:3000)"]
-    SQLite[("SQLite Database\ndata/goodlib.db + WAL")]
-    BrowserUser["Trình duyệt người dùng\nhttp://127.0.0.1:3000/login"]
+![Deployment Diagram](uml/deployment.svg)
 
-    BrowserUser <-->|HTTP Cookie Session + CSRF| Node
-    Entry -->|1. Tạo .env & SESSION_SECRET\n2. Migrate 001..009 & Seed\n3. Khởi tạo 3 user demo| SQLite
-    Entry -->|4. Khởi động| Node
-    Node <-->|better-sqlite3 Native| SQLite
-  end
+[Nguồn](uml/deployment.puml) · [Hướng dẫn chạy](../../README.md#cài-và-chạy)
 
-  subgraph CI["GitHub Actions CI (.github/workflows/ci.yml)"]
-    Trigger["Push / Pull Request trên main"]
-    Ubuntu["Runner: ubuntu-latest (Node 24)\nlint -> format -> 109 IT -> smoke -> acceptance -> Chromium 16 E2E"]
-    Windows["Runner: windows-latest (Node 24)\nlint -> format -> 109 IT -> smoke -> acceptance -> Chromium 16 E2E"]
-    Artifacts["Upload CI Artifacts\nacceptance-*.json/.md & Playwright report"]
+## Quy trình CI
 
-    Trigger --> Ubuntu --> Artifacts
-    Trigger --> Windows --> Artifacts
-  end
-```
+Sơ đồ hoạt động riêng minh họa CI kiểm tra hai runner, không biểu diễn như môi trường triển khai người dùng.
+
+![CI workflow](uml/ci-workflow.svg)
+
+[Nguồn](uml/ci-workflow.puml) · [Workflow](../../.github/workflows/ci.yml).

@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+actor "Thủ thư / Quản trị" as Staff
+participant "Express / RBAC / CSRF" as HTTP
+participant "loanController" as Ctrl
+participant "loanService" as Svc
+participant "policyService" as Policy
+participant "loanRepository" as Repo
+participant "reservationRepository" as HoldRepo
+database "SQLite" as DB
+participant "DomainEventBus" as Bus
+Staff -> HTTP : POST /loans/batch (readerCode, copyCodes, checkoutPreview)
+HTTP -> HTTP : kiểm tra quyền và CSRF
+alt không hợp lệ
+ HTTP --> Staff : 403
+else hợp lệ
+ HTTP -> Ctrl : borrowBatch(req,res)
+ Ctrl -> Policy : đọc giới hạn qua service
+ Ctrl -> Ctrl : Zod, phân tách mã
+ alt dữ liệu sai
+  Ctrl --> Staff : 422 form
+ else hợp lệ
+  Ctrl -> Svc : borrowBatch(parsed + actorUserId)
+  Svc -> Svc : chuẩn hoá, kiểm tra mã trùng
+  Svc -> DB : BEGIN IMMEDIATE
+  Svc -> Policy : get()
+  Svc -> Svc : tính lại preview
+  Svc -> Repo : thẻ, bản, đầu sách, lượt mở/quá hạn
+  Repo -> DB : SELECT
+  Svc -> HoldRepo : đếm giữ còn hiệu lực
+  HoldRepo -> DB : SELECT theo expires_at
+  alt vi phạm quy tắc hoặc preview đổi
+   Svc -> DB : ROLLBACK
+   Svc --> Ctrl : DomainError
+   Ctrl --> Staff : 404/409 form
+  else đủ điều kiện
+   Svc -> Repo : insertSlip()
+   Repo -> DB : INSERT loan_slips
+   loop mỗi bản
+    Svc -> Repo : take(), insert(), event(BORROW)
+    Repo -> DB : UPDATE books; INSERT loans, loan_events
+   end
+   alt lỗi ghi
+    Svc -> DB : ROLLBACK toàn phiếu
+    Svc --> Ctrl : lỗi
+    Ctrl --> Staff : phản hồi lỗi
+   else thành công
+    Svc -> DB : COMMIT
+    Svc -> Bus : publish loan.borrowed
+    Svc --> Ctrl : slipId, items
+    Ctrl --> Staff : 303 /loans/slips/:id?notice=borrowed
+   end
+  end
+ end
+end
+@enduml

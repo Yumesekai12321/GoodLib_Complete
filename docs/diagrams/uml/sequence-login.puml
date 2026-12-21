@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+actor "Người dùng" as User
+participant "Express / middleware" as App
+participant "authController" as Ctrl
+participant "authService" as Svc
+participant "authRepository" as Repo
+participant "express-session / SqliteSessionStore" as Store
+database "SQLite" as DB
+User -> App : GET /login
+App -> Ctrl : form(req,res)
+Ctrl -> Store : tạo session và CSRF nếu thiếu
+Store -> DB : lưu session
+Ctrl --> User : 200 form + cookie + CSRF
+User -> App : POST /login
+App -> Store : nạp phiên
+Store -> DB : đọc session
+App -> App : kiểm tra origin nếu có, CSRF
+alt Origin / CSRF sai
+ App --> User : 403
+else Hợp lệ
+ App -> Ctrl : login(req,res)
+ Ctrl -> Svc : login(ip, body)
+ Svc -> Repo : giữ lượt thử theo IP và username
+ Repo -> DB : đọc/cập nhật login_attempts
+ alt quá giới hạn
+  Svc --> Ctrl : retryAfter
+  Ctrl --> User : 429 + Retry-After
+ else trong giới hạn
+  Svc -> Repo : findLoginUser(username)
+  Repo -> DB : SELECT users
+  Svc -> Svc : bcrypt.compare
+  alt sai hoặc tài khoản không hợp lệ
+   Svc --> Ctrl : user:null
+   Ctrl --> User : 401 + form
+  else hợp lệ
+   Svc -> Repo : clearAttempts(user bucket)
+   Repo -> DB : xóa counter người dùng
+   Svc --> Ctrl : user
+   Ctrl -> Store : regenerate + lưu userId và CSRF mới
+   Store -> DB : hủy phiên cũ / lưu phiên mới
+   Ctrl --> User : 303 /catalog hoặc /books
+  end
+ end
+end
+@enduml

@@ -1,107 +1,15 @@
-# GoodLib · Class & Module Diagram
+# GoodLib · Class Diagrams
 
-GoodLib tổ chức mã nguồn theo kiến trúc ES Modules (factory functions, dependency injection `db` và `clock`) cùng các lớp chuyên trách (`SqliteSessionStore`, `AppError`). Sơ đồ dưới đây ánh xạ chính xác các module thực tế trong `src/`.
+## Mô hình lớp nghiệp vụ (khái niệm)
 
-```mermaid
-classDiagram
-  direction TB
+Các lớp mô hình hóa dữ liệu, trách nhiệm và multiplicity nghiệp vụ; tên thuộc tính camelCase và thao tác khái niệm giúp diễn đạt ngữ nghĩa. Dữ liệu bền vững ánh xạ sang trường snake_case trong [ERD](database-erd.md). Repository và service ESM triển khai các trách nhiệm.
 
-  class AppFactory {
-    +createApp(db, options) ExpressApp
-  }
+![Domain Class Diagram](uml/class-domain.svg)
 
-  class AuthMiddleware {
-    +sessionMiddleware
-    +csrfMiddleware
-    +requireRoles(...roles) Handler
-    +errorHandler(err, req, res, next)
-  }
+[Nguồn](uml/class-domain.puml). Mỗi lượt mới có sự kiện BORROW, lớp Reservation liên kết tối đa một Loan theo luồng nghiệp vụ. Quan hệ lịch sử nullable hoặc chưa ràng buộc duy nhất ở SQLite xem ERD.
 
-  class SqliteSessionStore {
-    -db: Database
-    +get(sid, cb)
-    +set(sid, session, cb)
-    +destroy(sid, cb)
-    +touch(sid, session, cb)
-  }
+## Lớp và đối tượng runtime
 
-  class Controllers {
-    +authController(authService, cookieName, opts)
-    +bookController(bookService)
-    +bookCopyController(bookCopyService)
-    +readerController(readerService)
-    +loanController(loanService)
-    +reservationController(reservationService)
-    +policyController(policyService)
-    +statisticsController(statisticsService)
-    +userController(userService)
-    +readerPortalController(books, loans, reservations)
-  }
+![Runtime Class Diagram](uml/class-runtime.svg)
 
-  class ValidatorsZod {
-    +bookSchemas
-    +readerSchemas
-    +loanSchemas
-    +reservationSchemas
-    +policySchemas
-    +userSchemas
-  }
-
-  class ServicesLayer {
-    +bookService(db, clock)
-    +bookCopyService(db, clock)
-    +readerService(db, clock)
-    +loanService(db, clock)
-    +reservationService(db, clock)
-    +policyService(db, clock)
-    +statisticsService(db, clock)
-    +authService(db)
-    +userService(db, clock)
-    +auditStock(db, clock)
-  }
-
-  class FineAndUtils {
-    +calculateOverdueFine(overdueDays, policy)
-    +normalizeSearch(text)
-    +todayLocalDate(now)
-    +AppError
-  }
-
-  class DomainEventBus {
-    +subscribe(eventType, observer)
-    +subscribeAll(observer)
-    +publish(eventType, payload)
-    +listenerCount(eventType)
-  }
-
-  class CirculationActivityObserver {
-    +handle(event)
-    +recent(count)
-    +counts()
-  }
-
-  class RepositoriesLayer {
-    +bookRepository(db)
-    +bookCopyRepository(db)
-    +bookSearchRepository(db)
-    +readerRepository(db)
-    +loanRepository(db)
-    +reservationRepository(db)
-    +policyRepository(db)
-    +statisticsRepository(db)
-    +inventoryRepository(db)
-    +authRepository(db)
-    +userRepository(db)
-  }
-
-  AppFactory --> AuthMiddleware : mounts security
-  AppFactory --> Controllers : mounts routes
-  AppFactory --> DomainEventBus : registers observers
-  DomainEventBus --> CirculationActivityObserver : notifies post-commit
-  AuthMiddleware --> SqliteSessionStore : persists sessions
-  Controllers --> ValidatorsZod : validates req.body/query
-  Controllers --> ServicesLayer : executes use cases
-  ServicesLayer --> RepositoriesLayer : runs SQL in transaction
-  ServicesLayer --> DomainEventBus : publishes committed events
-  ServicesLayer --> FineAndUtils : normalizes & calculates fines
-```
+[Nguồn](uml/class-runtime.puml). SqliteSessionStore kế thừa express-session.Store và DomainError kế thừa Error; các factory ESM được ghi stereotype và các method đúng theo đối tượng trả về. [Session store](../../src/services/sqliteSessionStore.js) · [DomainError](../../src/utils/errors.js) · [Event Bus](../../src/events/domainEventBus.js).
