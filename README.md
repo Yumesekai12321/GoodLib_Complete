@@ -313,7 +313,9 @@ viên đối chiếu. Mỗi Sprint có tám file cá nhân.
 5. Express chuyển hướng hoặc render trang EJS. Thủ thư xem kết quả trên
    màn hình nghiệp vụ. Bạn đọc lấy lịch sử theo hồ sơ liên kết với phiên.
 
-Đặc tả hiện hành theo Excel nằm trong
+Hồ sơ bàn giao increment cuối gồm [Product Vision](docs/product-vision.md), [15 User Stories](docs/user-stories.md), [Product Backlog](docs/product-backlog.md), [Sprint Backlogs](docs/sprint-backlogs.md), [ma trận truy vết](docs/traceability-matrix.md), [wireframes](docs/wireframes.md), [Test Plan](docs/test-plan.md), [Bug Report](docs/bug-report.md) và [mẫu thiết kế](docs/design-patterns.md). Xem [báo cáo bàn giao](docs/handoff-review.md).
+
+Đặc tả lịch sử Sprint 2–3 theo Excel nằm trong
 [SRS Sprint 2–3](specs/001-circulation-and-access/spec.md). Bộ 6 sơ đồ UML và Database ERD nằm trong [thư mục sơ đồ](docs/diagrams/README.md).
 [Đặc tả cũ](<initial (1).md>) là tài liệu tham chiếu.
 

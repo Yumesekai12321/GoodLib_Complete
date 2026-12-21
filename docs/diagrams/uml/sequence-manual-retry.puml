@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+actor "Thủ thư / Quản trị" as Staff
+participant "Express / security" as HTTP
+participant "loanController" as Ctrl
+participant "loanService" as Svc
+participant "loanRepository" as Repo
+database "SQLite" as DB
+Staff -> HTTP : POST /loans (readerId,bookId,operationId,checkoutPreview)
+HTTP -> Ctrl : borrow sau CSRF/RBAC
+Ctrl -> Svc : borrow(input,actorUserId)
+Svc -> DB : BEGIN IMMEDIATE
+Svc -> Repo : findCheckout(operationId)
+Repo -> DB : SELECT phiếu và lượt
+alt tồn tại, cùng actor và payload
+ Svc -> DB : kết thúc giao dịch đọc
+ Svc --> Ctrl : existingSlipId
+ Ctrl --> Staff : 303 /loans/slips/:id?notice=existing
+else tồn tại, khác actor/payload
+ Svc -> DB : ROLLBACK
+ Svc --> Ctrl : DomainError 409
+ Ctrl --> Staff : form lỗi
+else chưa dùng
+ ref over Svc,DB
+  Kiểm tra preview, thẻ, bản, hạn mức,
+  ghi phiếu/lượt/event và trừ tồn nguyên tử
+  theo hoạt động AD-01
+ end ref
+ alt thành công
+  Svc -> DB : COMMIT
+  Svc --> Ctrl : id
+  Ctrl --> Staff : 303 /loans?notice=borrowed&loan=id
+ else lỗi
+  Svc -> DB : ROLLBACK
+  Svc --> Ctrl : lỗi
+  Ctrl --> Staff : phản hồi lỗi
+ end
+end
+@enduml

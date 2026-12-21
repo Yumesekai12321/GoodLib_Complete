@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam activityBackgroundColor #EFF6FF
+|Thủ thư / Quản trị viên|
+start
+:Mở form, nhập hoặc quét thẻ / bản;
+:Xác nhận mượn;
+|GoodLib|
+if (Có quyền, phiên và CSRF hợp lệ?) then (có)
+else (không)
+ :Từ chối truy cập;
+ stop
+endif
+if (Form hợp lệ?) then (có)
+else (không)
+ :Hiển thị lỗi 422;
+ stop
+endif
+:BEGIN IMMEDIATE;
+if (Form chọn đầu sách/độc giả\ncó operationId đã dùng?) then (có)
+ if (Cùng actor, độc giả và đầu sách?) then (có)
+  :Kết thúc giao dịch;
+  :303 tới phiếu cũ;
+ else (không)
+  :Rollback, báo lỗi 409;
+ endif
+ stop
+else (không)
+endif
+:Đọc quy định, tính ngày mượn và hạn;
+if (Dự kiến vẫn khớp?) then (có)
+else (không)
+ :Rollback, hiển thị ngày mới để xác nhận lại;
+ stop
+endif
+:Kiểm tra thẻ, bản, đầu sách,\ntồn ngoài giữ, hạn mức và quá hạn;
+if (Mọi điều kiện thỏa mãn?) then (có)
+ :Ghi phiếu, từng lượt, BORROW và trừ tồn;
+ if (Mọi ghi thành công?) then (có)
+  :COMMIT;
+  :Phát sự kiện hậu giao dịch;
+  :303 tới danh sách (mượn đơn)\nhoặc chi tiết phiếu (nhiều bản);
+ else (không)
+  :Rollback toàn bộ, báo lỗi;
+ endif
+else (không)
+ :Rollback; báo lý do 404 / 409;
+endif
+stop
+@enduml

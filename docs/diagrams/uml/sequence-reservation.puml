@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+actor "Bạn đọc" as Reader
+actor "Thủ thư / Quản trị" as Staff
+participant "Express / security" as HTTP
+participant "readerPortalController" as Portal
+participant "reservationController" as Ctrl
+participant "reservationService" as Res
+participant "loanService" as Loan
+participant "Repositories" as Repo
+database "SQLite" as DB
+participant "DomainEventBus" as Bus
+Reader -> HTTP : POST /catalog/:id/reserve
+HTTP -> Portal : reserve(req,res) sau CSRF/RBAC
+Portal -> Res : reserve({readerId,bookId})
+Res -> DB : BEGIN IMMEDIATE
+Res -> Repo : expireOverdue, kiểm tra thẻ/tồn/hạn mức
+Repo -> DB : UPDATE / SELECT
+alt lỗi điều kiện
+ Res -> DB : ROLLBACK
+ Res --> Portal : DomainError
+ Portal --> Reader : phản hồi lỗi
+else còn khả dụng
+ Res -> Repo : insert(PENDING,expires_at)
+ Repo -> DB : INSERT reservations
+ Res -> DB : COMMIT
+ Res -> Bus : reservation.created
+ Res --> Portal : reservation
+ Portal --> Reader : 303 /my-reservations?notice=reserved
+end
+== Giao dịch khác trước hạn ==
+Staff -> HTTP : POST /reservations/:id/confirm
+HTTP -> Ctrl : confirm(req,res) sau CSRF/RBAC
+Ctrl -> Res : confirm({reservationId,copyCode,actorUserId})
+Res -> Loan : confirmReservation(input)
+Loan -> DB : BEGIN IMMEDIATE
+Loan -> Repo : kiểm tra PENDING/hạn/thẻ/bản/quá hạn, đếm giữ
+Repo -> DB : UPDATE / SELECT
+alt hết hạn, sai bản hoặc vi phạm điều kiện
+ Loan -> DB : ROLLBACK
+ Loan --> Ctrl : DomainError qua service
+ Ctrl --> Staff : lỗi hoặc form xác nhận mới
+else đủ điều kiện
+ Loan -> Repo : ghi phiếu, loan, BORROW, trừ tồn, CONFIRMED
+ Repo -> DB : INSERT / UPDATE
+ alt lỗi ghi
+  Loan -> DB : ROLLBACK
+  Loan --> Ctrl : lỗi qua service
+  Ctrl --> Staff : phản hồi lỗi
+ else thành công
+  Loan -> DB : COMMIT
+  Loan -> Bus : loan.borrowed, reservation.confirmed
+  Loan --> Ctrl : kết quả qua service
+  Ctrl --> Staff : 303 /reservations?notice=confirmed
+ end
+end
+@enduml

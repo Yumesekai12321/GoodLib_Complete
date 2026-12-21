@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+skinparam classBackgroundColor #F3F7FC
+skinparam classBorderColor #355B92
+abstract class "express-session.Store" as Store
+class SqliteSessionStore {
+ -repository
+ -persist
+ +get(id, callback)
+ +set(id, value, callback)
+ +destroy(id, callback)
+}
+class Error
+class DomainError {
+ +status
+ +field
+ +DomainError(message, status, field)
+}
+class "createDomainEventBus()" as Bus <<factory returned object>> {
+ +subscribe(eventType, observer)
+ +subscribeAll(observer)
+ +publish(eventType, payload)
+ +listenerCount(eventType)
+}
+class "createCirculationActivityObserver()" as Observer <<factory returned object>> {
+ +handle(event)
+ +recent(count)
+ +counts()
+}
+class "sessionRepository(db)" as Repo <<factory>>
+class "createApp(db, options)" as App <<factory>>
+class "loanService(db, options)" as Service <<factory returned object>> {
+ +borrow(input)
+ +borrowBatch(input)
+ +confirmReservation(input)
+ +returnLoan(input)
+}
+Store <|-- SqliteSessionStore
+Error <|-- DomainError
+SqliteSessionStore ..> Repo
+App ..> SqliteSessionStore : qua createAuth
+App ..> Bus
+App ..> Observer : đăng ký
+Service ..> Bus : publish sau commit
+Service ..> DomainError : lỗi nghiệp vụ
+Bus ..> Observer : callback đăng ký
+@enduml

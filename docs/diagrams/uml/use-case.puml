@@ -1,0 +1,69 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam defaultFontSize 13
+skinparam roundcorner 10
+left to right direction
+skinparam usecase {
+ BackgroundColor #EEF5FF
+ BorderColor #355B92
+}
+actor "Khách" as Guest
+actor "Người dùng đã\nđăng nhập" as User
+actor "Bạn đọc" as Reader
+actor "Thủ thư" as Staff
+actor "Quản trị viên" as Admin
+Reader --|> User
+Staff --|> User
+Admin --|> Staff
+
+rectangle "GoodLib" {
+ package "Truy cập và bạn đọc" {
+  usecase "UC-01\nĐăng nhập" as UC01
+  usecase "UC-16\nĐăng xuất" as UC16
+  usecase "UC-02\nTra cứu danh mục" as UC02
+  usecase "UC-03\nĐặt giữ sách" as UC03
+  usecase "UC-17\nHủy đặt giữ" as UC17
+  usecase "UC-04\nXem lịch sử cá nhân" as UC04
+ }
+ package "Nghiệp vụ thư viện" {
+  usecase "UC-05\nQuản lý đầu sách" as UC05
+  usecase "UC-06\nQuản lý bản sách" as UC06
+  usecase "UC-07\nQuản lý thẻ độc giả" as UC07
+  usecase "UC-08\nLập phiếu mượn" as UC08
+  usecase "UC-09\nGia hạn lượt mượn" as UC09
+  usecase "UC-10\nTrả bản sách và chốt kết quả" as UC10
+  usecase "UC-11\nTheo dõi quá hạn" as UC11
+  usecase "UC-18\nXem nhật ký lưu thông" as UC18
+  usecase "UC-12\nXác nhận đặt giữ" as UC12
+  usecase "UC-19\nTừ chối đặt giữ" as UC19
+  usecase "UC-13\nXem thống kê" as UC13
+ }
+ package "Quản trị" {
+  usecase "UC-14\nCấu hình quy định lưu thông" as UC14
+  usecase "UC-15\nQuản lý tài khoản" as UC15
+ }
+}
+Guest -- UC01
+User -- UC16
+Reader -- UC02
+Reader -- UC03
+Reader -- UC17
+Reader -- UC04
+Staff -- UC02
+Staff -- UC05
+Staff -- UC06
+Staff -- UC07
+Staff -- UC08
+Staff -- UC09
+Staff -- UC10
+Staff -- UC11
+Staff -- UC18
+Staff -- UC12
+Staff -- UC19
+Staff -- UC13
+Admin -- UC14
+Admin -- UC15
+@enduml

@@ -1,0 +1,152 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam linetype ortho
+skinparam entityBackgroundColor #F4F7FB
+hide circle
+entity "books" as books {
+  * id PK
+  --
+  * code UQ
+  * title
+  * title_search
+  * author
+  * author_search
+  * isbn
+  * category
+    published_year?
+  * total_quantity
+  * available_quantity
+  * is_active
+  * created_at
+  * updated_at
+}
+entity "book_copies" as book_copies {
+  * id PK
+  --
+  * book_id FK
+  * code UQ
+  * is_active
+  * created_at
+  * updated_at
+}
+entity "readers" as readers {
+  * id PK
+  --
+  * code UQ
+  * full_name
+  * name_search
+    email?
+    phone?
+  * is_active
+  * created_at
+  * updated_at
+}
+entity "users" as users {
+  * id PK
+  --
+  * username UQ
+  * password_hash
+  * role
+    reader_id? FK UQ
+  * is_active
+  * created_at
+  * updated_at
+}
+entity "loan_slips" as loan_slips {
+  * id PK
+  --
+  * reader_id FK
+  * borrowed_on
+    actor_user_id? FK
+  * created_at
+    operation_id? UQ
+}
+entity "loans" as loans {
+  * id PK
+  --
+  * reader_id FK
+  * book_id FK
+    book_copy_id? FK
+    loan_slip_id? FK
+  * borrowed_on
+  * due_on
+    returned_on?
+  * renew_count
+  * created_at
+  * updated_at
+  * overdue_days
+  * fine_amount
+  * fine_rate_applied
+}
+entity "loan_events" as loan_events {
+  * id PK
+  --
+  * loan_id FK
+  * event_type
+    previous_due_on?
+    new_due_on?
+    actor_user_id? FK
+  * occurred_at
+}
+entity "reservations" as reservations {
+  * id PK
+  --
+  * reader_id FK
+  * book_id FK
+  * status
+  * requested_at
+  * expires_at
+    resolved_at?
+    loan_id? FK
+    actor_user_id? FK
+  * created_at
+  * updated_at
+}
+entity "circulation_policies" as circulation_policies {
+  * id PK (1)
+  --
+  * max_open_loans
+  * loan_days
+  * max_renewals
+  * renewal_days
+  * fine_per_day
+  * max_fine_per_loan
+  * reservation_hold_hours
+  * updated_at
+    updated_by_user_id? FK
+}
+entity "sessions" as sessions {
+  * id PK
+  --
+  * data
+  * expires_at
+}
+entity "login_attempts" as login_attempts {
+  * bucket PK
+  --
+  * attempts
+  * expires_at
+}
+entity "schema_migrations" as schema_migrations {
+  * version PK
+  --
+  * applied_at
+}
+books ||--o{ book_copies
+books ||--o{ loans
+books ||--o{ reservations
+readers |o--o| users
+readers ||--o{ loan_slips
+readers ||--o{ loans
+readers ||--o{ reservations
+users |o--o{ loan_slips
+users |o--o{ loan_events
+users |o--o{ reservations
+users |o--o| circulation_policies
+loan_slips ||--o{ loans
+book_copies |o--o{ loans
+loans ||--o{ loan_events
+loans |o--o{ reservations
+@enduml
